@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Update this release stamp whenever a new copy of this page is published. -->
-<meta name="queue-release" content="2026-12-01-pwa-40">
+<meta name="queue-release" content="2026-12-01-pwa-41">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#193044">
 <title>متابعة الأدوار | مجمع الإصلاح الطبي</title>
@@ -549,7 +549,7 @@ dialog { max-inline-size:100%; }
 @media(max-width:1239px) {
   .contact-shortcuts {
     position:fixed; z-index:4; inset:auto 0 0;
-    display:grid; grid-template-columns:minmax(0,35fr) minmax(0,65fr); gap:8px;
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px;
     padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
     background:var(--bg); border-top:1px solid var(--line);
   }
@@ -557,12 +557,12 @@ dialog { max-inline-size:100%; }
     position:static; max-width:none; min-width:0; font-size:.875rem;
     white-space:normal; overflow-wrap:anywhere; box-shadow:none;
   }
-  .contact-shortcuts .contact-launch { min-height:54px; padding:5px 8px; border-radius:12px; gap:6px; line-height:1.35; }
-  .contact-shortcuts #open-feedback { justify-self:end; align-self:center; width:fit-content; max-width:100%; padding-inline:12px; min-height:44px; }
-  .contact-shortcuts .contact-launch-right { flex-direction:column; gap:1px; font-size:.76rem; }
+  .contact-shortcuts .contact-launch { min-height:44px; padding:5px 12px; border-radius:12px; gap:6px; line-height:1.35; flex-direction:row; width:fit-content; max-width:100%; align-self:stretch; }
+  .contact-shortcuts #open-feedback { justify-self:end; }
+  .contact-shortcuts .contact-launch-right { justify-self:start; }
   .contact-shortcuts .contact-launch svg { width:21px; height:21px; flex:none; }
-  main { padding-bottom:calc(5rem + env(safe-area-inset-bottom)); }
-  html { scroll-padding-bottom:calc(5rem + env(safe-area-inset-bottom)); }
+  main { padding-bottom:calc(4rem + env(safe-area-inset-bottom)); }
+  html { scroll-padding-bottom:calc(4rem + env(safe-area-inset-bottom)); }
 }
 @media(max-width:650px) {
   .cards, .picker-panel .clinic-list { grid-template-columns:minmax(0,1fr); }
