@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Update this release stamp whenever a new copy of this page is published. -->
-<meta name="queue-release" content="2026-11-28-pwa-39">
+<meta name="queue-release" content="2026-12-01-pwa-40">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#193044">
 <title>متابعة الأدوار | مجمع الإصلاح الطبي</title>
@@ -558,8 +558,7 @@ dialog { max-inline-size:100%; }
     white-space:normal; overflow-wrap:anywhere; box-shadow:none;
   }
   .contact-shortcuts .contact-launch { min-height:54px; padding:5px 8px; border-radius:12px; gap:6px; line-height:1.35; }
-  .contact-shortcuts #open-feedback { color:#812746; border-color:#c991a6; }
-  .contact-shortcuts #open-feedback:hover { background:#fff8fa; }
+  .contact-shortcuts #open-feedback { justify-self:end; align-self:center; width:fit-content; max-width:100%; padding-inline:12px; min-height:44px; }
   .contact-shortcuts .contact-launch-right { flex-direction:column; gap:1px; font-size:.76rem; }
   .contact-shortcuts .contact-launch svg { width:21px; height:21px; flex:none; }
   main { padding-bottom:calc(5rem + env(safe-area-inset-bottom)); }
@@ -900,6 +899,11 @@ main > #open-picker { margin:12px 0 18px; min-height:44px; border-color:#cfa9b6;
 #rating-reminder #rating-reminder-go { background:#fff; color:#812746; flex:2; }
 #rating-reminder #rating-reminder-later { flex:1; }
 
+/* Compact external rating button; existing position and action unchanged. */
+#open-feedback { background:#812746; color:#fff; border-color:#812746; border-radius:14px; box-shadow:0 3px 10px #81274630; white-space:nowrap; }
+#open-feedback:hover { background:#6b203a; }
+#open-feedback svg { width:21px; height:21px; color:#ffdb85; fill:#ffdb85; flex:none; }
+
 /* Visual swipe feedback; the existing confirmation remains responsible for removal. */
 .card-swipe-shell { position:relative; min-width:0; display:flex; flex-direction:column; border-radius:21px; isolation:isolate; }
 .card-swipe-shell > .card { flex:1; position:relative; z-index:1; margin:0; }
@@ -987,7 +991,7 @@ main > #open-picker { margin:12px 0 18px; min-height:44px; border-color:#cfa9b6;
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.09 5.18 2 2 0 0 1 5.08 3h3a2 2 0 0 1 2 1.72c.12.96.35 1.91.68 2.81a2 2 0 0 1-.45 2.11L9.03 10.9a16 16 0 0 0 4.07 4.07l1.27-1.28a2 2 0 0 1 2.11-.45c.9.33 1.85.56 2.81.68A2 2 0 0 1 22 16.92Z"/></svg> تواصل معنا
   </button>
   <button class="contact-launch contact-launch-left" type="button" id="open-feedback">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2.5 2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.34l-5.81 3.06 1.11-6.47-4.7-4.58 6.5-.95Z"/></svg> قيّم متابعة دورك
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2.5 2.9 5.9 6.5.95-4.7 4.58 1.11 6.47L12 17.34l-5.81 3.06 1.11-6.47-4.7-4.58 6.5-.95Z"/></svg> قيّم تجربتك
   </button>
 </nav>
 <aside id="rating-reminder" aria-label="دعوة اختيارية للتقييم" hidden>
