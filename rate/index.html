@@ -117,7 +117,7 @@ form .primary{width:100%;margin-top:10px}
 #feedback-dialog .question:last-child {border-bottom:none;padding-bottom:4px}
 #feedback-dialog .question-heading {display:flex;align-items:flex-start;gap:9px;font-weight:700;line-height:1.5;color:#322d34;font-size:.95rem}
 #feedback-dialog .question-index {display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:9px;background:#f5eef1;color:#812746;font-size:.82rem}
-#feedback-dialog .stars {display:flex;direction:ltr;justify-content:center;align-items:center;gap:clamp(2px,1vw,8px);margin:9px auto 0;max-width:360px}
+#feedback-dialog .stars {display:flex;direction:rtl;justify-content:center;align-items:center;gap:clamp(2px,1vw,8px);margin:9px auto 0;max-width:360px}
 #feedback-dialog .star {padding:4px;display:grid;place-items:center;flex:1 1 0;min-width:0;max-width:66px;min-height:64px;gap:3px;align-content:center;border:0;border-radius:13px;background:transparent;color:#cac5c7;transition:transform .14s,color .14s,background .14s}
 #feedback-dialog .star.selected {color:var(--gold);background:#fdf8eb}
 #feedback-dialog .star:hover {transform:translateY(-2px)}
@@ -305,6 +305,7 @@ body{--ink:#282a30;--bg:#fbfafb;--line:#eadde3;background:#fbfafb;margin:0}
         button.tabIndex=n===(ratings[index]||1)?0:-1;
       });
       section.querySelector('.score-caption').textContent=ratings[index]?starsLabel[ratings[index]]:'اختار من نجمة إلى خمس نجوم';
+      section.querySelector('.score-caption').hidden=!ratings[index];
     });
     const n=ratings.filter(Boolean).length;
     get('progress-label').textContent=n.toLocaleString('ar-EG')+' من ٤';
@@ -326,7 +327,7 @@ body{--ink:#282a30;--bg:#fbfafb;--line:#eadde3;background:#fbfafb;margin:0}
         if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
         event.preventDefault();
         const next=event.key==='Home'?1:event.key==='End'?5:
-          Math.max(1,Math.min(5,(ratings[i]||1)+(event.key==='ArrowRight'?1:-1)));
+          Math.max(1,Math.min(5,(ratings[i]||1)+(event.key==='ArrowLeft'?1:-1)));
         ratings[i]=next;update();stars.querySelector('[data-star="'+next+'"]').focus();
       });
       stars.append(b);
