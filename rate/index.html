@@ -117,12 +117,14 @@ form .primary{width:100%;margin-top:10px}
 #feedback-dialog .question:last-child {border-bottom:none;padding-bottom:4px}
 #feedback-dialog .question-heading {display:flex;align-items:flex-start;gap:9px;font-weight:700;line-height:1.5;color:#322d34;font-size:.95rem}
 #feedback-dialog .question-index {display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:9px;background:#f5eef1;color:#812746;font-size:.82rem}
-#feedback-dialog .stars {display:flex;direction:ltr;justify-content:center;align-items:center;gap:clamp(2px,2vw,13px);margin:9px auto 0;max-width:360px}
-#feedback-dialog .star {padding:4px;display:grid;place-items:center;width:clamp(40px,12vw,54px);height:clamp(43px,12vw,54px);border:0;border-radius:13px;background:transparent;color:#cac5c7;transition:transform .14s,color .14s,background .14s}
+#feedback-dialog .stars {display:flex;direction:ltr;justify-content:center;align-items:center;gap:clamp(2px,1vw,8px);margin:9px auto 0;max-width:360px}
+#feedback-dialog .star {padding:4px;display:grid;place-items:center;flex:1 1 0;min-width:0;max-width:66px;min-height:64px;gap:3px;align-content:center;border:0;border-radius:13px;background:transparent;color:#cac5c7;transition:transform .14s,color .14s,background .14s}
 #feedback-dialog .star.selected {color:var(--gold);background:#fdf8eb}
 #feedback-dialog .star:hover {transform:translateY(-2px)}
 #feedback-dialog .star svg {width:clamp(30px,8.3vw,37px);height:clamp(30px,8.3vw,37px);fill:none;stroke:currentColor;stroke-width:1.7}
 #feedback-dialog .star.selected svg {fill:currentColor;stroke:currentColor}
+#feedback-dialog .star-label {font-size:clamp(.68rem,2.5vw,.82rem);line-height:1.4;white-space:nowrap;color:#69646c;direction:rtl;font-weight:700}
+#feedback-dialog .star.selected .star-label {color:var(--wine)}
 #feedback-dialog .score-caption {text-align:center;margin-top:3px;color:#8b7380;font-size:.78rem;min-height:20px}
 #feedback-dialog .progress-wrap {display:flex;align-items:center;gap:12px;margin:10px 0 0}
 #feedback-dialog .progress-track {flex:1;height:7px;border-radius:999px;background:#f1e7ec;overflow:hidden}
@@ -237,8 +239,8 @@ body{--ink:#282a30;--bg:#fbfafb;--line:#eadde3;background:#fbfafb;margin:0}
         <div class="progress-wrap" aria-live="polite"><span class="progress-text" id="progress-label">٠ من ٤</span><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div></div>
       </section>
       <section class="paper" aria-labelledby="rate-comment-title">
-        <div class="feedback-title" id="rate-comment-title">✎ احكيلنا عن تجربتك</div>
-        <p class="feedback-help">شاركنا رأيك بالطريقة اللي تريحك (اختياري)</p>
+        <div class="feedback-title" id="rate-comment-title">✎ ساعدنا نطوّر الخدمة من خلال تجربتك</div>
+        <p class="feedback-help">كل ملاحظة منك تفرق معانا، حتى لو كلمة واحدة. شاركنا رأيك أو اقتراحك كتابةً أو بصوتك (اختياري).</p>
         <div class="feedback-choices" role="group" aria-label="طريقة مشاركة رأيك">
           <button type="button" class="feedback-choice" id="feedback-write-choice" aria-expanded="false" aria-controls="feedback-write-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12-3-3L5 16z"/></svg>تعليق كتابي</button>
           <button type="button" class="feedback-choice" id="feedback-voice-choice" aria-expanded="false" aria-controls="feedback-voice-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>تسجيل صوتي</button>
@@ -316,8 +318,9 @@ body{--ink:#282a30;--bg:#fbfafb;--line:#eadde3;background:#fbfafb;margin:0}
     const stars=document.createElement('div');stars.className='stars';stars.setAttribute('role','radiogroup');stars.setAttribute('aria-label',q);
     for(let n=1;n<=5;n++){
       const b=document.createElement('button');b.type='button';b.className='star';b.dataset.star=String(n);
-      b.setAttribute('role','radio');b.setAttribute('aria-label',n+' من ٥');b.setAttribute('aria-checked','false');
+      b.setAttribute('role','radio');b.setAttribute('aria-label',starsLabel[n]+'، '+n+' من ٥');b.setAttribute('aria-checked','false');
       b.innerHTML=starSvg;
+      const description=document.createElement('span');description.className='star-label';description.textContent=starsLabel[n];b.append(description);
       b.addEventListener('click',()=>{ratings[i]=n;update();});
       b.addEventListener('keydown',event=>{
         if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
