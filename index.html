@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Update this release stamp whenever a new copy of this page is published. -->
-<meta name="queue-release" content="2026-12-01-pwa-43">
+<meta name="queue-release" content="2026-12-01-pwa-44">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#193044">
 <title>متابعة الأدوار | مجمع الإصلاح الطبي</title>
@@ -525,7 +525,7 @@ dialog { max-inline-size:100%; }
     position:fixed; z-index:4; inset:auto 0 0;
     display:grid; grid-template-columns:repeat(2,minmax(0,120px)); justify-content:center; gap:12px;
     padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
-    background:transparent; border:0; pointer-events:none;
+    background:#fff; border:0; border-top:1px solid var(--line); pointer-events:auto;
   }
   .contact-launch {
     position:static; max-width:none; min-width:0; font-size:.875rem;
@@ -877,6 +877,13 @@ main > #open-picker { margin:12px 0 18px; min-height:44px; border-color:#cfa9b6;
 #open-feedback { background:#812746; color:#fff; border-color:#812746; border-radius:14px; box-shadow:0 3px 10px #81274630; white-space:nowrap; }
 #open-feedback:hover { background:#6b203a; }
 #open-feedback svg { width:21px; height:21px; color:#ffdb85; fill:#ffdb85; flex:none; }
+@media(prefers-reduced-motion:no-preference) {
+  #open-feedback svg { animation:feedback-star-pulse .85s ease-in-out 2; }
+}
+@keyframes feedback-star-pulse {
+  0%,100% { transform:scale(1); }
+  50% { transform:scale(1.18); }
+}
 
 /* Visual swipe feedback; the existing confirmation remains responsible for removal. */
 .card-swipe-shell { position:relative; min-width:0; display:flex; flex-direction:column; border-radius:21px; isolation:isolate; }
@@ -3482,21 +3489,26 @@ function trackPublicVisits(db){
 (()=>{
   const reminder = document.getElementById("rating-reminder");
   const key = "islah-rating-reminder-day:v1";
-  let shown = false, hideTimer;
+  let shown = false, hideTimer, offerTimer;
   const today = () => new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   function alreadyShown(){
     try{return localStorage.getItem(key) === today();}catch{return true;}
   }
   function remember(){
     shown = true;
+    clearTimeout(offerTimer);
     try{localStorage.setItem(key,today());}catch{}
   }
   function dismiss(){reminder.hidden = true;clearTimeout(hideTimer);}
   function markAndDismiss(){remember();dismiss();}
+  function scheduleOffer(delay){
+    clearTimeout(offerTimer);
+    offerTimer = setTimeout(offer,delay);
+  }
   function offer(){
     if(shown || alreadyShown()) return;
     if(document.hidden || document.querySelector("dialog[open]") || !document.getElementById("install-pending-note").hidden || !document.getElementById("queue-update").hidden){
-      setTimeout(offer,15000);return;
+      scheduleOffer(15000);return;
     }
     remember();
     reminder.hidden = false;
@@ -3512,7 +3524,15 @@ function trackPublicVisits(db){
   }
   document.addEventListener("visibilitychange",()=>{if(document.hidden) dismiss();});
   window.addEventListener("storage",event=>{if(event.key === key && alreadyShown()){shown=true;dismiss();}});
-  if(!alreadyShown()) setTimeout(offer,180000);
+  // Observe confirmed removal separately; leave the queue's removal handler unchanged.
+  document.getElementById("remove-dialog").addEventListener("close",event=>{
+    const dialog = event.currentTarget;
+    if(dialog.returnValue !== "remove" || shown || alreadyShown() ||
+      day !== operationalDay() || following.size !== 1 || !following.has(dialog.dataset.room)) return;
+    // Run after the existing removal handler, and only if no clinic remains.
+    setTimeout(()=>{if(!following.size && !shown && !alreadyShown()) scheduleOffer(0);},0);
+  },{capture:true});
+  if(!alreadyShown()) scheduleOffer(180000);
 })();
 </script>
 </body>
