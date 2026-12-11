@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Update this release stamp whenever a new copy of this page is published. -->
-<meta name="queue-release" content="2026-12-01-pwa-44">
+<meta name="queue-release" content="2026-12-11-transfer-37">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#193044">
 <title>متابعة الأدوار | مجمع الإصلاح الطبي</title>
@@ -1063,6 +1063,7 @@ main > #open-picker { margin:12px 0 18px; min-height:44px; border-color:#cfa9b6;
     <footer class="card-footer"></footer>
   </article>
 </template>
+<script src="./transfer-view.js"></script>
 <script>
 "use strict";
 
@@ -1107,7 +1108,9 @@ let received = false;
 let feedError = false;
 let unavailable = false;
 let day = operationalDay();
+let followingPins = Object.create(null);
 let following = loadSelection();
+let transfer25Deadline = Infinity;
 let addingClinic = false;
 let forcePicker = query.has("room");
 let offlineWarningTimer = null;
@@ -1122,6 +1125,7 @@ function loadSelection(){
   try{
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if(saved?.day === day && Array.isArray(saved.rooms)){
+      followingPins = Object.fromEntries(Object.entries(saved.pins || {}).filter(([id,p])=>roomById.has(id)&&typeof p==="string"));
       return new Set(saved.rooms.filter(id => roomById.has(id)));
     }
   }catch{}
@@ -1129,7 +1133,7 @@ function loadSelection(){
 }
 
 function saveSelection(){
-  try{localStorage.setItem(storageKey,JSON.stringify({day,rooms:[...following]}));}catch{}
+  try{localStorage.setItem(storageKey,JSON.stringify({day,rooms:[...following],pins:followingPins}));}catch{}
 }
 
 function checkDay(){
@@ -1137,7 +1141,7 @@ function checkDay(){
   if(next === day) return;
   day = next;
   following = new Set();
-
+  followingPins = Object.create(null);
   saveSelection();
 }
 
@@ -1166,7 +1170,7 @@ function addClinic(id){
   if(!roomById.has(id)) return;
   checkDay();
   following.add(id);
-
+  const p=roomData(id).periodId;if(typeof p==="string"&&p)followingPins[id]=p;
   saveSelection();
   addingClinic = false;
   forcePicker = false;
@@ -1353,15 +1357,21 @@ function renderCard(id){
     $("cards").append(shell);
   }
   const data = roomData(id);
-  const [label,tone,value] = clinicStatus(data);
+  const transferNotice=TransferView25.notices(data,id,Date.now(),snapshot);
+  const [label,tone,value] = transferNotice.out ? ["انتقلت العيادة إلى حجرة " + transferNotice.out.to + " — " + TransferView25.floor(transferNotice.out.to),"quiet",0] : clinicStatus(data);
   card.dataset.tone = tone;
   const set = (selector,value) => {
     const element = card.querySelector(selector);
     if(element.textContent !== value) element.textContent = value;
     return element;
   };
-  const doctor = data.doctorDisplayName || data.doctor || "";
-  const specialty = data.specialty || titleFor(id,data);
+  const doctor = transferNotice.out?.doctor || data.doctorDisplayName || data.doctor || "";
+  const specialty = transferNotice.out?.clinicName || data.specialty || titleFor(id,data);
+  let notice=card.querySelector(".transfer25-public-notice");
+  if(transferNotice.inc){
+    if(!notice){notice=document.createElement("p");notice.className="transfer25-public-notice";notice.style.cssText="padding:8px;margin:5px 10px;background:#fff1f5;color:#84213f;border-radius:9px;text-align:center;font-weight:700";card.append(notice);}
+    notice.textContent="انتقلت من حجرة " + transferNotice.inc.from + " — " + TransferView25.floor(transferNotice.inc.from);
+  }else notice?.remove();
   set("h3",formatDoctorName(doctor)).hidden = !doctor;
   set(".floor-label",floorTitle(roomById.get(id)[1]));
   set(".specialty",specialty);
@@ -1537,6 +1547,15 @@ function updateOfflineWarning(shouldShowAfterDelay){
 
 function render(){
   checkDay();
+  transfer25Deadline=Infinity;
+  if(received&&!feedError&&!unavailable){
+    const feed=Object.fromEntries(ROOMS.map(([id])=>[id,roomData(id)]));
+    const next=TransferView25.resolveFollowing(following,followingPins,feed);
+    if(JSON.stringify([...following])!==JSON.stringify(next.rooms)||JSON.stringify(followingPins)!==JSON.stringify(next.pins)){
+      following=new Set(next.rooms);followingPins=next.pins;saveSelection();
+    }
+    for(const id of following){const n=TransferView25.notices(feed[id],id);for(const m of [n.out,n.inc])if(m)transfer25Deadline=Math.min(transfer25Deadline,m.at+TransferView25.ttl);}
+  }
   const online = navigator.onLine !== false;
   const live = online && connected && received && !feedError && !unavailable;
   const label = unavailable ? "لا توجد بيانات متابعة" :
@@ -1586,7 +1605,7 @@ $("remove-dialog").addEventListener("close",event=>{
   const id = dialog.dataset.room;
   checkDay();
   following.delete(id);
-
+  delete followingPins[id];
   saveSelection();
   render();
   (following.size ? $("open-picker") : $("picker-title")).focus();
@@ -1610,7 +1629,7 @@ window.addEventListener("storage",event=>{
 });
 window.addEventListener("offline",render);
 window.addEventListener("online",render);
-setInterval(()=>{if(operationalDay() !== day) render();},1000);
+setInterval(()=>{if(operationalDay() !== day || Date.now()>=transfer25Deadline) render();},1000);
 /* Bundled QR encoder
 
                                  Apache License
