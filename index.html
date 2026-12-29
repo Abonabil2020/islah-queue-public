@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Update this release stamp whenever a new copy of this page is published. -->
-<meta name="queue-release" content="2026-12-29-offline-42">
+<meta name="queue-release" content="2026-12-29-tour-43">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#193044">
 <title>متابعة الأدوار | مجمع الإصلاح الطبي</title>
@@ -936,6 +936,33 @@ body[data-stale="true"] .card .num, body[data-stale="true"] .card .status { colo
 .card-swipe-shell[data-swipe-ready="true"] .card-swipe-back { background:#942132; }
 @media(prefers-reduced-motion:reduce){ .card-swipe-shell.is-returning > .card { transition:none; } }
 
+/* First-use walkthrough: dims the page, lights up the real button and explains it in a short sheet. */
+#tour {
+  width:100%; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; border-radius:0;
+  background:transparent; overflow:hidden; animation:offline-fade .25s ease-out;
+}
+#tour::backdrop { background:transparent; }
+.tour-spot { position:absolute; border:3px solid #ffd36b; border-radius:16px; box-shadow:0 0 0 200vmax #23242bb8; pointer-events:none; }
+.tour-spot.off { top:0; left:0; width:0; height:0; border:0; }
+.tour-sheet {
+  position:absolute; inset:auto 0 0; width:min(460px,100%); max-height:100%; margin-inline:auto; overflow:auto;
+  padding:16px 16px calc(12px + env(safe-area-inset-bottom)); border-radius:22px 22px 0 0; background:#fff;
+}
+#tour.at-top .tour-sheet { inset:0 0 auto; padding:calc(16px + env(safe-area-inset-top)) 16px 12px; border-radius:0 0 22px 22px; }
+.tour-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; color:var(--muted); font-size:.9rem; font-weight:700; }
+.tour-dots { display:flex; gap:6px; }
+.tour-dots i { width:8px; height:8px; border-radius:999px; background:#e3cdd5; }
+.tour-dots i.on { width:24px; background:#782645; }
+.tour-sheet section:not(.on) { display:none; }
+.tour-sheet h2 { font-size:1.35rem; color:#782645; outline:0; }
+.tour-sheet p { margin-top:4px; font-size:1.05rem; }
+.tour-colors { display:grid; gap:5px; margin:8px 0 0; padding:0; list-style:none; }
+.tour-colors li { display:flex; align-items:center; gap:10px; }
+.tour-colors i { flex:none; width:16px; height:16px; border-radius:50%; background:var(--tone); }
+.tour-actions { position:sticky; bottom:0; display:flex; gap:10px; margin-top:8px; padding-block:8px 4px; background:#fff; }
+.tour-actions button { flex:1; min-height:50px; border:1px solid #782645; border-radius:14px; font-weight:700; }
+#tour-skip { background:#fff; color:#782645; }
+#tour-next { background:#782645; color:#fff; }
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./follow-icon-v3-192.png">
@@ -1092,6 +1119,45 @@ body[data-stale="true"] .card .num, body[data-stale="true"] .card .status { colo
     <button class="close" value="cancel" autofocus>إلغاء</button>
     <button class="primary" value="remove">إزالة</button>
   </form>
+</dialog>
+<dialog id="tour" aria-labelledby="tour-title-1">
+  <div class="tour-spot off" aria-hidden="true"></div>
+  <div class="tour-sheet">
+    <div class="tour-top"><span id="tour-count"></span><span class="tour-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <section data-target=".clinic-search">
+      <h2 id="tour-title-1" tabindex="-1" autofocus>ابحث عن عيادتك</h2>
+      <p>اكتب هنا اسم الطبيب أو التخصص، أو انزل في الصفحة وتصفّح العيادات.</p>
+    </section>
+    <section data-target=".clinic-option">
+      <h2 id="tour-title-2" tabindex="-1">تابع عيادتك</h2>
+      <p>اضغط على عيادتك ليظهر رقم الدور الحالي، ويتغيّر أمامك تلقائيًا.</p>
+      <p>لإضافة عيادة ثانية، اضغط <strong>«تابع عيادة أخرى»</strong>، ويظهر الزر أسفل عيادتك بعد اختيارها.</p>
+    </section>
+    <section data-target="#open-legend">
+      <h2 id="tour-title-3" tabindex="-1">اعرف حالة العيادة من لونها</h2>
+      <ul class="tour-colors">
+        <li><i style="--tone:#15803d" aria-hidden="true"></i><span><strong>أخضر:</strong> جار الكشف أو لا يوجد انتظار</span></li>
+        <li><i style="--tone:#8561a6" aria-hidden="true"></i><span><strong>بنفسجي:</strong> في انتظار بدء الكشف</span></li>
+        <li><i style="--tone:#c58b32" aria-hidden="true"></i><span><strong>أصفر:</strong> استراحة مؤقتة</span></li>
+        <li><i style="--tone:#c93443" aria-hidden="true"></i><span><strong>أحمر:</strong> انتهت العيادة</span></li>
+        <li><i style="--tone:#0369a1" aria-hidden="true"></i><span><strong>أزرق:</strong> استدعاء دور فائت أو استكمال كشف</span></li>
+      </ul>
+    </section>
+    <section data-target="#open-help">
+      <h2 id="tour-title-4" tabindex="-1">اقرأ تعليمات الدور</h2>
+      <p>تعرف منها متى تحضر، وكيف يتم النداء، وماذا تفعل إذا فاتك دورك.</p>
+    </section>
+    <section data-target="#open-share">
+      <h2 id="tour-title-5" tabindex="-1">شارك متابعة الأدوار</h2>
+      <p>أرسل الصفحة لأهلك وأصدقائك ليتابعوا أدوارهم من الموبايل.</p>
+    </section>
+    <section data-target=".contact-shortcuts">
+      <h2 id="tour-title-6" tabindex="-1">تواصل معنا وقيّم تجربتك</h2>
+      <p><strong>«تواصل معنا»</strong> للاستفسارات والاقتراحات والشكاوى.</p>
+      <p><strong>«قيّم تجربتك»</strong> لتخبرنا برأيك في متابعة الأدوار.</p>
+    </section>
+    <div class="tour-actions"><button id="tour-next" type="button">التالي</button><button id="tour-skip" type="button">تخطي الشرح</button></div>
+  </div>
 </dialog>
 <template id="card-template">
   <article class="card enter">
@@ -3625,6 +3691,82 @@ function trackPublicVisits(db){
     setTimeout(()=>{if(!following.size && !shown && !alreadyShown()) scheduleOffer(0);},0);
   },{capture:true});
   if(!alreadyShown()) scheduleOffer(180000);
+})();
+</script>
+<script>
+(()=>{
+  const key = "islah-tour-seen:v1";
+  const tour = $("tour"), offlineScreen = $("offline-screen"), connection = $("connection");
+  const spot = tour.querySelector(".tour-spot"), sheet = tour.querySelector(".tour-sheet");
+  const steps = [...tour.querySelectorAll("section")];
+  const dots = [...tour.querySelectorAll(".tour-dots i")];
+  let step = 0, startY = 0, paused = false, done;
+  // Anyone who already followed a clinic on this browser knows the page, so only new patients see it.
+  try{done = !!(localStorage.getItem(key) || localStorage.getItem(storageKey));}catch{done = true;}
+  if(done) return;
+  const target = () => document.querySelector(steps[step].dataset.target);
+  // Keeps the light on the real button; if there is no room beside the sheet, the page is only dimmed.
+  function place(){
+    if(!tour.open) return;
+    const box = target()?.getBoundingClientRect(), panel = sheet.getBoundingClientRect();
+    const fits = !!box?.height && (tour.classList.contains("at-top") ? box.top >= panel.bottom : box.top >= 0 && box.bottom <= panel.top);
+    spot.classList.toggle("off",!fits);
+    const area = fits ? {left:box.left-6,top:box.top-6,width:box.width+12,height:box.height+12} : {};
+    for(const side of ["left","top","width","height"]) spot.style[side] = fits ? area[side]+"px" : "";
+  }
+  function reveal(){
+    if(!tour.open) return;
+    const box = target()?.getBoundingClientRect();
+    if(box?.height && !tour.classList.contains("at-top")){
+      window.scrollBy(0,box.top-Math.max(8,(sheet.getBoundingClientRect().top-box.height)/2));
+    }
+    place();
+  }
+  function show(index){
+    step = index;
+    const last = step === steps.length-1;
+    steps.forEach((section,i)=>section.classList.toggle("on",i === step));
+    dots.forEach((dot,i)=>dot.classList.toggle("on",i === step));
+    // The last buttons sit at the bottom of the screen, so the sheet moves to the top.
+    tour.classList.toggle("at-top",last);
+    tour.setAttribute("aria-labelledby","tour-title-"+(step+1));
+    $("tour-count").textContent = digits.format(step+1)+" من "+digits.format(steps.length);
+    $("tour-next").textContent = last ? "ابدأ المتابعة" : "التالي";
+    $("tour-skip").hidden = last;
+    sheet.scrollTop = 0;
+    steps[step].querySelector("h2").focus({preventScroll:true});
+    reveal();
+  }
+  // The connection screen always comes first: the walkthrough steps aside and resumes once updates are live.
+  function sync(){
+    if(done) return;
+    if(offlineScreen.open){
+      if(tour.open){paused = true;tour.close();}
+      return;
+    }
+    if(tour.open){place();return;}
+    if(document.hidden || connection.dataset.live !== "true" || document.querySelector("dialog[open]")) return;
+    if(!paused) startY = window.scrollY;
+    paused = false;
+    tour.showModal();
+    show(step);
+  }
+  tour.addEventListener("close",()=>{
+    if(paused) return;
+    done = true;
+    try{localStorage.setItem(key,"1");}catch{}
+    window.scrollTo(0,startY);
+  });
+  $("tour-skip").addEventListener("click",()=>tour.close());
+  $("tour-next").addEventListener("click",()=>{
+    if(step < steps.length-1) show(step+1); else tour.close();
+  });
+  window.addEventListener("resize",reveal);
+  window.addEventListener("scroll",place,{passive:true});
+  const observer = new MutationObserver(sync);
+  observer.observe(connection,{attributes:true,attributeFilter:["data-live"]});
+  observer.observe(offlineScreen,{attributes:true,attributeFilter:["open"]});
+  sync();
 })();
 </script>
 </body>
