@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Update this release stamp whenever a new copy of this page is published. -->
-<meta name="queue-release" content="2026-12-11-transfer-37">
+<meta name="queue-release" content="2026-12-29-reconnect-39">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#193044">
 <title>متابعة الأدوار | مجمع الإصلاح الطبي</title>
@@ -1064,6 +1064,15 @@ main > #open-picker { margin:12px 0 18px; min-height:44px; border-color:#cfa9b6;
   </article>
 </template>
 <script src="./transfer-view.js"></script>
+<script>
+// transfer-view.js is optional: if it did not load, keep the queue working without transfer notices.
+window.TransferView25 = window.TransferView25 || {
+  ttl:0,
+  floor:()=>"",
+  notices:()=>({out:null,inc:null}),
+  resolveFollowing:(rooms,pins)=>({rooms:[...rooms],pins})
+};
+</script>
 <script>
 "use strict";
 
@@ -3307,13 +3316,19 @@ function trackPublicVisits(db){
 }
 {
   const timer = setTimeout(()=>{if(!received){feedError=true;render();}},10000);
-  const load = source => new Promise((resolve,reject)=>{
+  // Keep retrying a failed file so the page recovers by itself when the connection returns.
+  const load = source => new Promise(resolve=>(function attempt(){
     const script = document.createElement("script");
     script.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-"+source+"-compat.js";
     script.onload = resolve;
-    script.onerror = reject;
+    script.onerror = ()=>{
+      script.remove();
+      feedError = true;
+      render();
+      setTimeout(attempt,5000);
+    };
     document.head.append(script);
-  });
+  })());
   load("app").then(()=>load("database")).then(()=>{
     const db = firebase.initializeApp({databaseURL:DATABASE_URL}).database();
     db.ref(".info/connected").on("value",value=>{connected = value.val() === true;render();});
