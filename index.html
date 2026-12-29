@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Update this release stamp whenever a new copy of this page is published. -->
-<meta name="queue-release" content="2026-12-29-offline-41">
+<meta name="queue-release" content="2026-12-29-offline-42">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#193044">
 <title>متابعة الأدوار | مجمع الإصلاح الطبي</title>
@@ -732,6 +732,16 @@ main > #open-picker { margin:12px 0 18px; min-height:44px; border-color:#cfa9b6;
 @keyframes offline-turn { to { transform:rotate(360deg); } }
 @keyframes offline-ripple { from { opacity:.8; transform:scale(1); } to { opacity:0; transform:scale(1.36); } }
 @keyframes offline-wave { 0%,100% { opacity:.3; } 45% { opacity:1; } }
+/* Until the connection returns, the existing status stays in view in red and the old numbers turn grey. */
+body[data-stale="true"] { padding-top:calc(62px + env(safe-area-inset-top)); }
+body[data-stale="true"] #connection {
+  position:fixed; z-index:6; top:calc(8px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+  width:max-content; max-width:calc(100% - 24px); padding:9px 22px; gap:10px; border:2px solid #fff;
+  background:#b3161b; color:#fff; font-size:1.15rem; font-weight:700; box-shadow:0 4px 14px #5a0b0e66;
+}
+body[data-stale="true"] #connection .dot { width:11px; height:11px; background:#fff; }
+body[data-stale="true"] .card { filter:grayscale(1); }
+body[data-stale="true"] .card .num, body[data-stale="true"] .card .status { color:#858585; }
 /* Fixed, always-visible arrival reminder; display only, no queue logic. */
 #arrival-reminder {
   display:block;
@@ -1580,6 +1590,7 @@ function updateOfflineWarning(problem,offline){
     offlineWarningTimer = null;
     offlineWarningDue = Infinity;
     offlineWarningVisible = false;
+    document.body.dataset.stale = "false";
     if(screen.open) screen.close();
     return;
   }
@@ -1595,6 +1606,7 @@ function updateOfflineWarning(problem,offline){
   offlineWarningTimer = setTimeout(()=>{
     offlineWarningTimer = null;
     offlineWarningVisible = true;
+    document.body.dataset.stale = "true";
     screen.showModal();
   },delay);
 }
