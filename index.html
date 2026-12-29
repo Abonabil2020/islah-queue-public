@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Update this release stamp whenever a new copy of this page is published. -->
-<meta name="queue-release" content="2026-12-29-offline-40">
+<meta name="queue-release" content="2026-12-29-offline-41">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#193044">
 <title>متابعة الأدوار | مجمع الإصلاح الطبي</title>
@@ -726,6 +726,8 @@ main > #open-picker { margin:12px 0 18px; min-height:44px; border-color:#cfa9b6;
 #offline-trying { color:#ffd36b; font-weight:700; }
 #offline-skip { min-width:150px; min-height:48px; margin-top:26px; padding:8px 22px; border:1px solid #ffffff99; border-radius:14px; background:#ffffff1f; color:#fff; font:inherit; font-weight:700; }
 #offline-skip:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+/* The spinner is the only sign of progress, so it also turns on phones that reduce motion. */
+@media(prefers-reduced-motion:reduce) { #offline-screen .offline-spin { animation:offline-turn 1.15s linear infinite!important; } }
 @keyframes offline-fade { from { opacity:0; } to { opacity:1; } }
 @keyframes offline-turn { to { transform:rotate(360deg); } }
 @keyframes offline-ripple { from { opacity:.8; transform:scale(1); } to { opacity:0; transform:scale(1.36); } }
@@ -1584,9 +1586,9 @@ function updateOfflineWarning(problem,offline){
   const title = offline ? "لا يوجد اتصال بالإنترنت" : received ? "توقّف تحديث الأدوار" : "تعذّر تحميل الأدوار";
   if($("offline-title").textContent !== title) $("offline-title").textContent = title;
   // Shown once per outage, so skipping it lasts until the connection returns.
-  if(offlineWarningVisible) return;
+  if(offlineWarningVisible || document.hidden) return;
   // The phone itself reports no network: warn sooner. Both delays skip brief dropouts.
-  const delay = offline ? 4000 : 10000;
+  const delay = offline ? 2000 : 4000;
   if(Date.now()+delay >= offlineWarningDue) return;
   clearTimeout(offlineWarningTimer);
   offlineWarningDue = Date.now()+delay;
